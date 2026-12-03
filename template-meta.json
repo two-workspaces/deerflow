@@ -4,5 +4,6 @@
   "description": "ByteDance's deep research super agent: web research, reports, memory",
   "category": "AI/ML",
   "image": "https://raw.githubusercontent.com/two-workspaces/deerflow/main/icon.svg",
-  "id": "41789d47-8f4e-4745-9955-ec6e88cbf6f7"
+  "id": "41789d47-8f4e-4745-9955-ec6e88cbf6f7",
+  "published": true
 }
