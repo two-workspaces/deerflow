@@ -10,7 +10,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/deerflow-web:eb1c8f2"
+        "image": "ghcr.io/two-workspaces/deerflow-web:2988ba1"
       },
       "variables": {
         "PORT": {
@@ -44,7 +44,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/deerflow-gateway:eb1c8f2"
+        "image": "ghcr.io/two-workspaces/deerflow-gateway:2988ba1"
       },
       "variables": {
         "LLM_API_KEY": {

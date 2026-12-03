@@ -10,7 +10,7 @@ This is a community template, not made or supported by ByteDance.
 
 Before deploying, paste an [OpenRouter key](https://openrouter.ai/keys) into `LLM_API_KEY` on the **Gateway** service. The default model is `deepseek/deepseek-v4.1-flash` (cheap, with tool calls); set `LLM_MODEL` to any OpenRouter model id, or a comma-separated list to pick from in the chat. For another OpenAI-compatible provider (OpenAI, DeepSeek, a vLLM server), set `LLM_BASE_URL` and `LLM_MODEL` too.
 
-Deploy and wait for both green checks (the first boot creates the database). Open the **DeerFlow** service's domain and sign in with `ADMIN_EMAIL` (default `admin@example.com`) and the generated `ADMIN_PASSWORD`, both on the Gateway service's **Variables** tab.
+Deploy and wait for both green checks (the first boot creates the database). The Gateway needs 1 GB of memory, which Railway's default limits allow. Open the **DeerFlow** service's domain and sign in with `ADMIN_EMAIL` (default `admin@example.com`) and the generated `ADMIN_PASSWORD`, both on the Gateway service's **Variables** tab.
 
 **Who can use it:** only accounts on your instance. Sign-up is closed: the admin adds people from the settings, or set `ALLOW_SIGNUP=true` to let anyone who opens the site register (every account runs the agent on your model key). Upstream's first-run setup page, which lets the first visitor become admin, never appears, because the admin exists before the site answers.
 
@@ -49,8 +49,8 @@ Deploy and wait for both green checks (the first boot creates the database). Ope
 - **Images:** upstream publishes none, so this repo builds both from the pinned DeerFlow release on GitHub Actions, following upstream's Dockerfiles (without the Lark and Docker CLIs, which need a Docker socket Railway doesn't have). Updates come as tested version bumps.
 - **Configuration:** the Gateway writes `config.yaml` on every boot from upstream's example config of the same release and your variables, so a variable change only needs a redeploy. The model key stays in the environment, not in the file.
 - **Sign-in:** the admin is created from `ADMIN_EMAIL`/`ADMIN_PASSWORD` before the Gateway starts; local sign-up is off unless `ALLOW_SIGNUP=true`; the login lockout counts each visitor's address, not Railway's edge. Upstream's switch for turning auth off is ignored.
-- **Never crash-looping on a variable:** with no model key, a key the provider rejects, a model id OpenRouter doesn't have, or a bad admin email or short password, the site shows a page saying what to fix instead of restarting over and over. The Gateway deploy logs say the same.
-- **Memory:** to be measured.
+- **Never crash-looping on a variable:** with no model key, a key the provider rejects, a model id OpenRouter doesn't have, a bad admin email or short password, or less than 1 GB of memory, the site shows a page saying what to fix instead of restarting over and over. The Gateway deploy logs say the same. A crash after the Gateway has started is left to Railway's restart.
+- **Memory:** the Gateway idles around 400–500 MB and peaked at 670 MB in a research run with three sub-agents (pages are read through Node's Readability.js), so it needs **1 GB**; below 0.9 GB it shows a page asking for more instead of being killed mid-run. The web service runs in about 100–200 MB.
 
 ## Why Deploy DeerFlow on Railway?
 
