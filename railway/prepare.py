@@ -43,6 +43,23 @@ def truthy(name: str) -> bool:
     return env(name).lower() in ("1", "true", "yes", "on")
 
 
+# ── 0. memory ───────────────────────────────────────────────────────────────
+MIN_MEMORY = 900_000_000  # the 1 GB setting, with room for how Railway reports it
+
+
+def check_memory() -> None:
+    # A research run reads pages through Node (Readability.js), on top of a ~400 MB Gateway:
+    # at 0.5 GB the kernel kills it mid-run. Say so up front instead.
+    try:
+        raw = Path("/sys/fs/cgroup/memory.max").read_text().strip()
+    except OSError:
+        return
+    if raw.isdigit() and int(raw) < MIN_MEMORY:
+        stop(f"The Gateway has {int(raw) // 1_048_576} MB of memory and needs 1 GB: a research run "
+             "goes past 0.5 GB and gets killed. Raise the Gateway service's memory limit to 1 GB or "
+             "more (Settings, Resource limits), then redeploy.")
+
+
 # ── 1. variables ────────────────────────────────────────────────────────────
 def check_variables() -> tuple[str, str]:
     from email_validator import EmailNotValidError, validate_email
@@ -192,6 +209,7 @@ async def ensure_admin(email: str, password: str) -> None:
 def main() -> None:
     NOTICE.unlink(missing_ok=True)
     HOME.mkdir(parents=True, exist_ok=True)
+    check_memory()
     email, password = check_variables()
     write_config()
     check_key()

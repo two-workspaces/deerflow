@@ -46,6 +46,11 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 COPY --from=uv-source /uv /uvx /usr/local/bin/
 WORKDIR /app
 COPY --from=builder /app/backend ./backend
+# readabilipy runs `npm install` inside site-packages the first time a page is read; do it here,
+# so a research run neither downloads packages nor spends memory on npm.
+RUN cd /app/backend/.venv/lib/python3.12/site-packages/readabilipy/javascript \
+    && npm install --omit=dev --no-audit --no-fund && npm cache clean --force \
+    && test -d node_modules
 COPY --from=source /src/skills ./skills
 COPY --from=source /src/config.example.yaml /app/railway/config.example.yaml
 COPY --chmod=0755 railway/ /app/railway/

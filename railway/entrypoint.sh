@@ -1,8 +1,9 @@
 #!/bin/sh
 # DeerFlow Gateway on Railway. prepare.py checks the variables, writes config.yaml, checks the
 # model key and creates the first admin; then the Gateway starts on a dual-stack socket. When
-# a variable is wrong, or the Gateway stops within a minute of starting, a notice page takes
-# its place (health 200, everything else 503 with what to fix) instead of a crash loop.
+# a variable is wrong, or the Gateway stops before it first answers /health, a notice page
+# takes its place (health 200, everything else 503 with what to fix) instead of a crash loop.
+# A crash after that (say, out of memory in a run) exits, and Railway restarts the Gateway.
 set -u
 
 # Railway passes unset template variables as empty strings; treat them as unset.
@@ -21,15 +22,19 @@ if ! python /app/railway/prepare.py; then
   exec python /app/railway/notice.py
 fi
 
-started=$(date +%s)
+rm -f /tmp/railway-ready
 python /app/railway/serve.py &
 pid=$!
 stopping=0
 trap 'stopping=1; kill -TERM "$pid" 2>/dev/null' TERM INT
 wait "$pid"; rc=$?
 [ "$stopping" = 1 ] && { wait "$pid"; exit $?; }
-if [ $(( $(date +%s) - started )) -lt 60 ] && [ "$rc" -ne 0 ]; then
-  echo "railway: the Gateway exited with $rc within a minute of starting; serving the notice page" >&2
+if [ ! -e /tmp/railway-ready ] && [ "$rc" -ne 0 ]; then
+  if [ "$rc" -eq 137 ]; then
+    echo "The Gateway ran out of memory while starting. Give the Gateway service at least 1 GB of memory (Settings, Resource limits), then redeploy." > /tmp/railway-notice.txt
+  fi
+  echo "railway: the Gateway exited with $rc before it was ready; serving the notice page" >&2
   exec python /app/railway/notice.py
 fi
+[ "$rc" -eq 137 ] && echo "railway: the Gateway was killed, most likely out of memory; Railway restarts it. It needs 1 GB." >&2
 exit "$rc"
