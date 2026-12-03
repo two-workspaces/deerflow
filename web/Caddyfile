@@ -1,0 +1,73 @@
+# DeerFlow web on Railway: Caddy takes the role of upstream's nginx. /api goes to the Gateway
+# over the private network (streamed, no buffering), everything else to the Next.js app on
+# 127.0.0.1:3000. Before a page is served, the Gateway's /health/ready is asked: while the
+# Gateway shows a notice (a variable is wrong) that notice becomes the page, and while it is
+# starting the visitor gets a "starting" page that reloads itself.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		# Railway's edge reaches us from 100.64.0.0/10; take the visitor's address from it
+		# so the Gateway's per-IP login lockout counts visitors, not the edge.
+		trusted_proxies static private_ranges 100.64.0.0/10
+		client_ip_headers X-Forwarded-For
+	}
+	log {
+		output stdout
+		level WARN
+	}
+}
+
+:{$PORT:8080} {
+	encode {
+		gzip
+		match {
+			not header Content-Type text/event-stream*
+		}
+	}
+
+	# Railway's healthcheck: the Next.js app answers.
+	handle /railway-health {
+		rewrite * /favicon.ico
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	@langgraph path /api/langgraph/*
+	handle @langgraph {
+		uri replace /api/langgraph/ /api/ 1
+		reverse_proxy {$GATEWAY_URL} {
+			flush_interval -1
+			header_up X-Real-IP {client_ip}
+		}
+	}
+
+	handle /api/* {
+		reverse_proxy {$GATEWAY_URL} {
+			flush_interval -1
+			header_up X-Real-IP {client_ip}
+		}
+	}
+
+	# Static assets need no Gateway check.
+	@static path /_next/* /favicon.ico /images/* /demo/* /*.png /*.svg /*.webmanifest /robots.txt
+	handle @static {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle {
+		forward_auth {$GATEWAY_URL} {
+			uri /health/ready
+		}
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle_errors 502 503 504 {
+		root * /app/web
+		rewrite * /starting.html
+		header Cache-Control no-store
+		file_server {
+			status 503
+		}
+	}
+}
