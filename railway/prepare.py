@@ -54,7 +54,7 @@ def check_variables() -> tuple[str, str]:
         stop(f"ADMIN_EMAIL {email!r} is not an email address DeerFlow accepts ({exc}). "
              "Set ADMIN_EMAIL on the Gateway service to the address you will sign in with, then redeploy.")
     if len(password) < 12:
-        stop("ADMIN_PASSWORD is shorter than 12 characters. Set a longer one on the DeerFlow Gateway "
+        stop("ADMIN_PASSWORD is shorter than 12 characters. Set a longer one on the Gateway "
              "service (or restore the generated value), then redeploy.")
     if len(env("AUTH_JWT_SECRET")) < 32:
         stop("AUTH_JWT_SECRET is missing or shorter than 32 characters. Restore the generated value "
@@ -138,7 +138,7 @@ def check_key() -> None:
                 known = {m["id"] for m in json.loads(body).get("data", [])}
                 missing = [m for m in model_ids() if m not in known]
                 if missing:
-                    stop(f"OpenRouter has no model called {', '.join(missing)}. Set LLM_MODEL on the DeerFlow "
+                    stop(f"OpenRouter has no model called {', '.join(missing)}. Set LLM_MODEL on the "
                          "Gateway service to model ids from https://openrouter.ai/models (comma-separated, "
                          "the first is the default), then redeploy.")
         else:
