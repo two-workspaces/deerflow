@@ -1,0 +1,132 @@
+{
+  "services": {
+    "5b2e0db8-a297-4272-8608-469fad0877c2": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/deerflow/main/icon.svg",
+      "name": "DeerFlow",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/railway-health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/two-workspaces/deerflow-web:eb1c8f2"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port of the web app; its Railway domain points here. Leave it at 8080.",
+          "isOptional": false
+        },
+        "GATEWAY_URL": {
+          "defaultValue": "http://${{Gateway.RAILWAY_PRIVATE_DOMAIN}}:8001",
+          "description": "The Gateway over the private network. Leave as is.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {}
+    },
+    "f5c05c55-2488-44b0-9276-6205f52146ac": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/deerflow/main/icon.svg",
+      "name": "Gateway",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/two-workspaces/deerflow-gateway:eb1c8f2"
+      },
+      "variables": {
+        "LLM_API_KEY": {
+          "defaultValue": "",
+          "description": "Required. Your model provider key. By default an OpenRouter key (https://openrouter.ai/keys); for another OpenAI-compatible provider also set LLM_BASE_URL and LLM_MODEL.",
+          "isOptional": false
+        },
+        "LLM_BASE_URL": {
+          "defaultValue": "https://openrouter.ai/api/v1",
+          "description": "OpenAI-compatible endpoint of your provider, e.g. https://api.openai.com/v1 or https://api.deepseek.com/v1.",
+          "isOptional": true
+        },
+        "LLM_MODEL": {
+          "defaultValue": "deepseek/deepseek-v4.1-flash",
+          "description": "Model id(s) at your provider, comma-separated; the first is the default and the rest can be picked in the chat. Must support tool calls.",
+          "isOptional": true
+        },
+        "TAVILY_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional: a Tavily key for web search. Without it DeerFlow searches with DuckDuckGo.",
+          "isOptional": true
+        },
+        "JINA_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional: a Jina key for higher page-reading limits.",
+          "isOptional": true
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "The email you sign in with. The admin account is created with it on the first boot.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated admin password; copy it from here to sign in. Only used on the first boot (see ADMIN_PASSWORD_RESET).",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD_RESET": {
+          "defaultValue": "false",
+          "description": "Set to true and redeploy to make the admin sign in with ADMIN_PASSWORD again (e.g. a lost password); then set it back to false.",
+          "isOptional": true
+        },
+        "ALLOW_SIGNUP": {
+          "defaultValue": "false",
+          "description": "Set to true to let anyone who opens the site create an account (they can then run the agent on your model key). The admin can add users either way.",
+          "isOptional": true
+        },
+        "AUTH_JWT_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated key that signs sign-in sessions. Changing it signs everyone out.",
+          "isOptional": false
+        },
+        "AUTH_TRUSTED_PROXIES": {
+          "defaultValue": "${{DeerFlow.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "The web service, whose X-Real-IP header the login lockout trusts. Leave as is.",
+          "isOptional": false
+        },
+        "GATEWAY_CORS_ORIGINS": {
+          "defaultValue": "https://${{DeerFlow.RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "The site's address, allowed to sign in. Add your custom domain here (comma-separated) when you set one.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8001",
+          "description": "Port of the Gateway on the private network. Leave it at 8001.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the database and the admin, which can take a few minutes.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "953713a1-1d2b-499b-80b7-edc49ef87046": {
+          "mountPath": "/app/backend/.deer-flow"
+        }
+      }
+    }
+  }
+}

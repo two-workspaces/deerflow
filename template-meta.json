@@ -1,0 +1,7 @@
+{
+  "name": "DeerFlow",
+  "short_name": "Deep Research",
+  "description": "ByteDance's deep research super agent: web research, reports, memory",
+  "category": "AI/ML",
+  "image": "https://raw.githubusercontent.com/two-workspaces/deerflow/main/icon.svg"
+}
