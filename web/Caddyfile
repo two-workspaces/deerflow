@@ -20,13 +20,6 @@
 }
 
 :{$PORT:8080} {
-	encode {
-		gzip
-		match {
-			not header Content-Type text/event-stream*
-		}
-	}
-
 	# Railway's healthcheck: the Next.js app answers.
 	handle /railway-health {
 		rewrite * /favicon.ico
