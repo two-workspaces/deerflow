@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/deep-research?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=deerflow)
 
-DeerFlow is ByteDance's open-source deep research agent ("super agent harness"). You give it a question; it plans the research, searches the web, reads the pages, keeps notes and writes a sourced report, with sub-agents for the parallel parts. It remembers what it learns about you across conversations, takes skills and MCP servers, and works with any OpenAI-compatible model. It is licensed MIT. This template runs DeerFlow 2.2.0 on Railway: the web app and the Gateway (the agent runtime), with an admin login from the first boot.
+[DeerFlow](https://github.com/bytedance/deer-flow) is ByteDance's open-source deep research agent ("super agent harness"). You give it a question; it plans the research, searches the web, reads the pages, keeps notes and writes a sourced report, with sub-agents for the parallel parts. It remembers what it learns about you across conversations, takes skills and MCP servers, and works with any OpenAI-compatible model. It is licensed MIT. This template runs DeerFlow 2.2.0 on Railway: the web app and the Gateway (the agent runtime), with an admin login from the first boot.
 
 This is a community template, not made or supported by ByteDance.
 
